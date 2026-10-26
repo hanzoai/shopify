@@ -1,0 +1,25 @@
+# App web pixel. Runs in Shopify's strict sandbox (a web worker: fetch only,
+# no DOM). Shopify loads it only where the visitor's analytics consent allows,
+# per its own regional rules; inside, src/map.js re-checks the consent snapshot
+# and sends nothing without analytics.
+type = "web_pixel_extension"
+name = "hanzo-pixel"
+runtime_context = "strict"
+
+[customer_privacy]
+analytics = true
+marketing = false
+preferences = false
+# Hanzo never sells or shares visitor data.
+sale_of_data = "disabled"
+
+[settings]
+type = "object"
+
+# The org's publishable ingest key (pk-). It names which org's first-party
+# stream at api.hanzo.ai/v1/event receives the events; it reads nothing.
+# source/shopify sets it with webPixelCreate or webPixelUpdate.
+[settings.fields.key]
+name = "Hanzo ingest key"
+description = "Publishable key of the linked Hanzo org"
+type = "single_line_text_field"

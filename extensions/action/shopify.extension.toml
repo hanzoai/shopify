@@ -1,0 +1,16 @@
+# Flow action: a workflow asks Hanzo to re-read one customer now. Flow POSTs
+# to runtime_url with an X-Shopify-Hmac-Sha256 header; source/shopify checks
+# it over the raw body, de-duplicates on action_run_id, and schedules the
+# re-fetch. Nothing in the payload is stored.
+[[extensions]]
+name = "Send customer to Hanzo"
+type = "flow_action"
+handle = "hanzo-send-customer"
+description = "Refresh this customer and their consent in Hanzo"
+runtime_url = "https://api.hanzo.ai/v1/source/shopify/flow"
+
+[settings]
+
+  [[settings.fields]]
+  type = "customer_reference"
+  required = true

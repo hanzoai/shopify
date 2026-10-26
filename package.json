@@ -1,0 +1,18 @@
+{
+  "name": "@hanzo/shopify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hanzo for Shopify: app manifest, web pixel, theme app embed, Flow extensions and the App Home page",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@shopify/web-pixels-extension": "2.18.0"
+  }
+}

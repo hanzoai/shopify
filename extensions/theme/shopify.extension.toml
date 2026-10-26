@@ -1,0 +1,5 @@
+# Theme app extension with one app embed block (blocks/hanzo.liquid). It is
+# off after install; the App Home links the merchant to the theme editor to
+# turn it on. It renders Liquid only: no script, no stylesheet, no request.
+name = "hanzo-theme"
+type = "theme"

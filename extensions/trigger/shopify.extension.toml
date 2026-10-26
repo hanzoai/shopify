@@ -1,0 +1,18 @@
+# Flow trigger: Hanzo starts a merchant's workflow after one of its campaigns
+# reaches a customer. source/shopify sends it with flowTriggerReceive, handle
+# "hanzo-campaign-sent", payload {customer_id, Campaign}.
+[[extensions]]
+name = "Hanzo campaign sent"
+type = "flow_trigger"
+handle = "hanzo-campaign-sent"
+description = "A Hanzo campaign was sent to a customer"
+
+[settings]
+
+  [[settings.fields]]
+  type = "customer_reference"
+
+  [[settings.fields]]
+  type = "single_line_text_field"
+  key = "Campaign"
+  description = "The Hanzo campaign title"

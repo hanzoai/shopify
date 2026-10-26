@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.shopify/
+.env
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+QWEN.md

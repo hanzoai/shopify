@@ -1,0 +1,75 @@
+# Hanzo for Shopify. Every server route lives in hanzoai/commerce, package
+# source/shopify, mounted at https://api.hanzo.ai/v1/source/shopify/.
+# This repository holds no server.
+#
+# client_id is written by `shopify app config link` after the app is created
+# in the Dev Dashboard (README, "Register"). The build refuses an empty one.
+
+name = "Hanzo"
+client_id = ""
+handle = "hanzo"
+application_url = "https://api.hanzo.ai/v1/source/shopify/app"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = false
+
+[access_scopes]
+# Shopify managed installation: these scopes are granted at install, and token
+# exchange in source/shopify mints the offline token. A write scope implies its
+# read scope, so read_* is not repeated next to its write_*.
+#
+#   read_products           catalog sync: products/* webhooks, bulk backfill,
+#                           nightly reconcile, product feeds
+#   write_customers         customer sync and consent: customers/* and
+#                           customers_email_marketing_consent/update webhooks
+#                           (read), and email consent write-back through
+#                           customerEmailMarketingConsentUpdate (write)
+#   read_orders             order sync: orders/paid, orders/updated,
+#                           orders/delete; the last 60 days until
+#                           read_all_orders is approved (README)
+#   write_marketing_events  one marketing activity per Hanzo campaign through
+#                           marketingActivityUpsertExternal, shown in the
+#                           merchant's Marketing view
+#   write_pixels            webPixelCreate / webPixelUpdate for the web pixel
+#                           extension (extensions/pixel)
+#   read_customer_events    required by Shopify for an app web pixel to
+#                           receive customer events
+scopes = "read_products,write_customers,read_orders,write_marketing_events,write_pixels,read_customer_events"
+
+[auth]
+# Managed installation and token exchange use no redirect. Shopify requires
+# one listed redirect before an app is public; it is the App Home.
+redirect_urls = ["https://api.hanzo.ai/v1/source/shopify/app"]
+
+[webhooks]
+api_version = "2026-10"
+
+# Mandatory privacy topics. source/shopify answers 401 to a bad HMAC.
+[[webhooks.subscriptions]]
+compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+uri = "https://api.hanzo.ai/v1/source/shopify/webhook"
+
+# Lifecycle and billing: uninstall stops sync and drops the sealed token; a
+# subscription change re-reads the plan and sets the Hanzo entitlement; a
+# finished bulk operation is ingested.
+[[webhooks.subscriptions]]
+topics = ["app/uninstalled", "app_subscriptions/update", "bulk_operations/finish"]
+uri = "https://api.hanzo.ai/v1/source/shopify/webhook"
+
+# Entity hints. Each is re-fetched through the Admin API before anything is
+# stored; the payload is never trusted as data.
+[[webhooks.subscriptions]]
+topics = [
+  "orders/paid",
+  "orders/updated",
+  "orders/delete",
+  "products/create",
+  "products/update",
+  "products/delete",
+  "customers/create",
+  "customers/update",
+  "customers/delete",
+  "customers_email_marketing_consent/update",
+]
+uri = "https://api.hanzo.ai/v1/source/shopify/webhook"

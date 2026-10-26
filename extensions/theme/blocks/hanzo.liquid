@@ -1,0 +1,36 @@
+{%- comment -%}
+  App embed in the head. Two opt-in tags, both rendered by Liquid on the
+  server, so the storefront loads no extra script, stylesheet or request:
+  - Product structured data on product pages, from Shopify's own
+    structured_data filter, so it matches the page and the synced catalog.
+  - A Google site verification tag, for claiming the store in Merchant
+    Center before a product feed is submitted.
+{%- endcomment -%}
+{%- if block.settings.product and request.page_type == 'product' and product -%}
+<script type="application/ld+json">{{ product | structured_data }}</script>
+{%- endif -%}
+{%- if block.settings.google != blank -%}
+<meta name="google-site-verification" content="{{ block.settings.google | escape }}">
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Structured data",
+  "target": "head",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "product",
+      "label": "Product structured data",
+      "info": "Turn off if your theme already prints Product JSON-LD.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "google",
+      "label": "Google site verification",
+      "info": "The content value of the meta tag Merchant Center gives you."
+    }
+  ]
+}
+{% endschema %}
