@@ -70,6 +70,44 @@ test('the App Home shows a connect button only when unlinked', () => {
   assert.equal(view({plans: 'https://evil.example/'}).plans, '');
 });
 
+test('the App Home renders multi-store source_id, bidirectional sync mode and counters', () => {
+  const v = view({
+    shop: 'carbondistrict-eu.myshopify.com',
+    org: 'carbon-district',
+    source_id: 'shopify_carbondistrict-eu',
+    sync_mode: 'bidirectional',
+    stock_location_id: 'loc_eu_1',
+    sync: [
+      {kind: 'product', status: 'COMPLETED', count: 42, written: 8},
+      {kind: 'order', status: 'COMPLETED', count: 19, written: 3},
+    ],
+    counters: {
+      products_read: 42,
+      products_written: 8,
+      inventory_written: 15,
+      orders_read: 19,
+      orders_written: 3,
+      customers_read: 110,
+      coupons_written: 4,
+    },
+  });
+  assert.equal(v.connect, false);
+  assert.match(v.account, /carbon-district \(shopify_carbondistrict-eu\)/);
+  assert.match(v.binding, /Store source shopify_carbondistrict-eu/);
+  assert.match(v.binding, /Bidirectional/);
+  assert.match(v.binding, /Location loc_eu_1/);
+  assert.deepEqual(v.kinds, [
+    'Products: completed, 42 read, 8 pushed',
+    'Orders: completed, 19 read, 3 pushed',
+  ]);
+  assert.deepEqual(v.counters, [
+    'Catalog: 42 ingested, 8 synced out',
+    'Inventory: 15 SKU stock updates pushed',
+    'Orders: 19 ingested, 3 fulfillments/refunds pushed',
+    'Customers & promos: 110 customers, 4 coupons pushed',
+  ]);
+});
+
 test('only publishable keys are accepted for the pixel', () => {
   assert.equal(key('pk-live-abc'), true);
   assert.equal(key('sk-live-abc'), false);

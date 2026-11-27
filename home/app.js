@@ -16,17 +16,26 @@ async function call(path, body) {
   return data;
 }
 
-function show(status) {
-  const v = view(status);
-  $('account').textContent = v.account;
-  $('connect').hidden = !v.connect;
-  $('sync').textContent = v.sync;
-  const list = $('kinds');
-  list.replaceChildren(...v.kinds.map((t) => {
+function fillList(el, rows) {
+  if (!el) return;
+  el.replaceChildren(...rows.map((t) => {
     const item = document.createElement('s-list-item');
     item.textContent = t;
     return item;
   }));
+}
+
+function show(status) {
+  const v = view(status);
+  $('account').textContent = v.account;
+  if ($('binding')) {
+    $('binding').textContent = v.binding;
+    $('binding').hidden = !v.binding;
+  }
+  $('connect').hidden = !v.connect;
+  $('sync').textContent = v.sync;
+  fillList($('kinds'), v.kinds);
+  fillList($('counters'), v.counters);
   $('pixel').textContent = v.pixel;
   $('embed').hidden = !v.embed;
   $('embed').onclick = () => open(v.embed, '_top');
